@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Interactive English lessons, quizzes, worked examples, and STEM calculators with Azerbaijani key-term support.">
+  <meta name="theme-color" content="#4f46e5">
+  <title>Al-Capilot | U.S. High School Learning Hub</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ["Inter", "system-ui", "sans-serif"] },
+          colors: { brand: { 500: "#4f46e5", 600: "#4338ca", 700: "#3730a3" } }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { font-family: Inter, system-ui, -apple-system, sans-serif; }
+    .fade-in { animation: fadeIn .2s ease-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    .no-scrollbar { scrollbar-width: none; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-50 text-slate-900">
+  <header class="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
+    <div class="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
+      <a href="#" class="flex min-w-0 items-center gap-2.5" aria-label="Al-Capilot home">
+        <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-indigo-600 text-sm font-extrabold text-white">AC</span>
+        <span class="min-w-0">
+          <span class="block truncate font-bold leading-tight">Al-Capilot</span>
+          <span class="block truncate text-xs leading-tight text-slate-500">U.S. High School · Grades 9–12</span>
+        </span>
+      </a>
+      <nav class="flex gap-1 sm:gap-2" aria-label="Main navigation">
+        <button class="nav-button rounded-lg bg-indigo-50 px-3 py-1.5 text-sm font-medium text-indigo-700" data-view="lessons">Lessons</button>
+        <button class="nav-button rounded-lg px-3 py-1.5 text-sm font-medium text-slate-600 hover:bg-slate-100" data-view="quiz">Quiz</button>
+        <button class="nav-button rounded-lg px-3 py-1.5 text-sm font-medium text-slate-600 hover:bg-slate-100" data-view="solvers">Solvers</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 sm:py-8">
+    <section class="mb-6 rounded-2xl bg-gradient-to-br from-indigo-600 via-indigo-700 to-slate-900 p-6 text-white shadow-sm sm:p-8">
+      <div class="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
+        <div class="max-w-2xl">
+          <span class="mb-3 inline-flex rounded-full bg-white/15 px-2.5 py-1 text-xs font-semibold uppercase tracking-wider">U.S. high school · grades 9–12</span>
+          <h1 class="text-2xl font-extrabold leading-tight tracking-tight sm:text-3xl">Build High School Skills in Math, Science &amp; More</h1>
+          <p class="mt-2 text-sm leading-relaxed text-indigo-100 sm:text-base">Study high school courses with worked examples, practice questions, and interactive calculators. Lessons use U.S. classroom terminology and include Azerbaijani key-term hints.</p>
+        </div>
+        <div class="flex gap-3">
+          <div class="min-w-[110px] rounded-xl border border-white/15 bg-white/10 px-4 py-3 text-center">
+            <div id="stat-lessons" class="text-2xl font-extrabold">0/16</div><div class="text-xs text-indigo-100">Lessons done</div>
+          </div>
+          <div class="min-w-[110px] rounded-xl border border-white/15 bg-white/10 px-4 py-3 text-center">
+            <div id="stat-score" class="text-2xl font-extrabold">0%</div><div class="text-xs text-indigo-100">Quiz accuracy</div>
+          </div>
+        </div>
+      </div>
+      <div class="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-white/15 pt-4">
+        <label class="inline-flex cursor-pointer select-none items-center gap-2.5 text-sm text-indigo-50">
+          <input id="toggle-az" type="checkbox" class="h-4 w-4 accent-amber-400" checked>
+          Show Azerbaijani key-term hints
+        </label>
+        <button id="btn-reset-progress" class="text-xs text-indigo-200 underline underline-offset-2 hover:text-white">Reset progress</button>
+      </div>
+      <p class="mt-3 text-xs leading-relaxed text-indigo-100">Designed for grades 9–12. Topics are broadly informed by Common Core math and ELA, NGSS science, and the C3 Framework for social studies; course sequences and state standards vary.</p>
+    </section>
+
+    <div id="filter-bar" class="mb-6 space-y-4">
+      <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+        <div id="subject-pills" class="no-scrollbar flex items-center gap-2 overflow-x-auto pb-1"></div>
+        <label class="relative block shrink-0 sm:w-64">
+          <span class="sr-only">Search lessons</span>
+          <input id="search-input" type="search" placeholder="Search topics or formulas..." class="w-full rounded-xl border border-slate-200 bg-white py-2 pl-9 pr-3 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          <svg class="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m21 21-4.35-4.35m0 0A7.5 7.5 0 1 0 4.5 4.5a7.5 7.5 0 0 0 12.15 12.15Z"/></svg>
+        </label>
+      </div>
+    </div>
+
+    <section id="view-lessons" class="fade-in">
+      <div id="lessons-grid" class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3"></div>
+      <div id="lessons-empty" class="hidden rounded-2xl border border-slate-200 bg-white py-12 text-center">
+        <p class="font-medium text-slate-600">No lessons match your search.</p>
+        <button id="btn-clear-search" class="mt-3 text-sm font-semibold text-indigo-600 hover:text-indigo-800">Clear search</button>
+      </div>
+    </section>
+
+    <section id="view-quiz" class="hidden fade-in">
+      <div class="mx-auto max-w-2xl rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+        <div class="mb-4 flex items-center justify-between gap-4">
+          <span id="quiz-badge" class="rounded-full bg-indigo-50 px-2.5 py-1 text-xs font-semibold text-indigo-700">All Subjects</span>
+          <span id="quiz-counter" class="text-sm font-medium text-slate-500"></span>
+        </div>
+        <div class="mb-6 h-2 w-full overflow-hidden rounded-full bg-slate-100"><div id="quiz-progress" class="h-full rounded-full bg-indigo-600 transition-all"></div></div>
+        <div id="quiz-active">
+          <h2 id="quiz-question" class="mb-5 text-lg font-bold leading-snug sm:text-xl"></h2>
+          <div id="quiz-options" class="space-y-2.5"></div>
+          <div id="quiz-feedback" class="mt-5 hidden rounded-xl p-4 text-sm leading-relaxed" aria-live="polite"></div>
+          <div class="mt-6 flex items-center justify-between gap-3">
+            <button id="btn-quiz-restart" class="text-sm font-medium text-slate-500 hover:text-slate-800">Restart quiz</button>
+            <button id="btn-quiz-next" class="hidden rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700">Next question →</button>
+          </div>
+        </div>
+        <div id="quiz-summary" class="hidden py-6 text-center">
+          <div id="quiz-final-score" class="mb-2 text-5xl font-extrabold text-indigo-600">0 / 0</div>
+          <h3 class="text-xl font-bold">Quiz complete!</h3>
+          <p id="quiz-final-msg" class="mt-1 text-sm text-slate-600"></p>
+          <button id="btn-quiz-retry" class="mt-6 rounded-xl bg-indigo-600 px-6 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700">Practice again</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-solvers" class="hidden fade-in">
+      <div class="grid grid-cols-1 gap-5 lg:grid-cols-3">
+        <article class="flex flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div class="mb-3 flex justify-between"><span class="rounded-full bg-violet-50 px-2.5 py-0.5 text-xs font-semibold text-violet-700">Algebra</span><span class="text-xs text-slate-400">ax² + bx + c = 0</span></div>
+          <h2 class="mb-1 font-bold">Quadratic Equation Solver</h2><p class="mb-4 text-xs text-slate-500">Find the discriminant and roots.</p>
+          <div class="mb-4 grid grid-cols-3 gap-2.5">
+            <label class="text-xs font-medium text-slate-600">a<input id="quad-a" type="number" step="any" value="1" class="mt-1 w-full rounded-lg border border-slate-200 px-2.5 py-1.5 text-sm"></label>
+            <label class="text-xs font-medium text-slate-600">b<input id="quad-b" type="number" step="any" value="-5" class="mt-1 w-full rounded-lg border border-slate-200 px-2.5 py-1.5 text-sm"></label>
+            <label class="text-xs font-medium text-slate-600">c<input id="quad-c" type="number" step="any" value="6" class="mt-1 w-full rounded-lg border border-slate-200 px-2.5 py-1.5 text-sm"></label>
+          </div>
+          <button id="btn-solve-quad" class="rounded-xl bg-indigo-600 py-2 text-sm font-semibold text-white hover:bg-indigo-700">Solve step by step</button>
+          <div id="quad-result" class="mt-4 flex-1 space-y-1.5 rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-xs text-slate-700" aria-live="polite"></div>
+        </article>
+        <article class="flex flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div class="mb-3 flex justify-between"><span class="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">Geometry</span><span class="text-xs text-slate-400">a² + b² = c²</span></div>
+          <h2 class="mb-1 font-bold">Right Triangle Calculator</h2><p class="mb-4 text-xs text-slate-500">Compute hypotenuse, perimeter, and area.</p>
+          <div class="mb-4 grid grid-cols-2 gap-2.5">
+            <label class="text-xs font-medium text-slate-600">Leg a<input id="tri-a" type="number" step="any" min="0.01" value="3" class="mt-1 w-full rounded-lg border border-slate-200 px-2.5 py-1.5 text-sm"></label>
+            <label class="text-xs font-medium text-slate-600">Leg b<input id="tri-b" type="number" step="any" min="0.01" value="4" class="mt-1 w-full rounded-lg border border-slate-200 px-2.5 py-1.5 text-sm"></label>
+          </div>
+          <button id="btn-solve-tri" class="rounded-xl bg-emerald-600 py-2 text-sm font-semibold text-white hover:bg-emerald-700">Calculate triangle</button>
+          <div id="tri-result" class="mt-4 flex-1 space-y-1.5 rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-xs text-slate-700" aria-live="polite"></div>
+        </article>
+        <article class="flex flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div class="mb-3 flex justify-between"><span class="rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-700">Physics</span><span class="text-xs text-slate-400">F = m · a</span></div>
+          <h2 class="mb-1 font-bold">Newton's Second Law</h2><p class="mb-4 text-xs text-slate-500">Calculate force from mass and acceleration.</p>
+          <div class="mb-4 grid grid-cols-2 gap-2.5">
+            <label class="text-xs font-medium text-slate-600">Mass m (kg)<input id="phy-m" type="number" step="any" min="0" value="5" class="mt-1 w-full rounded-lg border border-slate-200 px-2.5 py-1.5 text-sm"></label>
+            <label class="text-xs font-medium text-slate-600">Acceleration a (m/s²)<input id="phy-a" type="number" step="any" value="3.2" class="mt-1 w-full rounded-lg border border-slate-200 px-2.5 py-1.5 text-sm"></label>
+          </div>
+          <button id="btn-solve-phy" class="rounded-xl bg-amber-600 py-2 text-sm font-semibold text-white hover:bg-amber-700">Calculate force</button>
+          <div id="phy-result" class="mt-4 flex-1 space-y-1.5 rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-xs text-slate-700" aria-live="polite"></div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <div id="lesson-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white p-6 shadow-xl fade-in sm:p-8">
+      <button id="btn-close-modal" aria-label="Close lesson" class="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200">×</button>
+      <div class="mb-3 flex flex-wrap items-center gap-2"><span id="modal-subject" class="rounded-full px-2.5 py-1 text-xs font-semibold"></span><span id="modal-level" class="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600"></span></div>
+      <h2 id="modal-title" class="pr-8 text-2xl font-extrabold"></h2><p id="modal-az" class="mt-1 text-sm font-medium text-indigo-600"></p>
+      <div class="mt-5 space-y-5">
+        <div><h3 class="mb-1.5 text-xs font-bold uppercase tracking-wider text-slate-400">Core concept</h3><p id="modal-concept" class="text-sm leading-relaxed text-slate-700"></p></div>
+        <div class="rounded-xl bg-slate-900 p-4 text-white"><div class="mb-1 text-xs font-semibold uppercase tracking-wider text-slate-400">Key formula / rule</div><div id="modal-formula" class="text-base font-semibold"></div></div>
+        <div class="rounded-xl border border-indigo-100 bg-indigo-50/70 p-4"><div class="mb-2 text-xs font-bold uppercase tracking-wider text-indigo-700">Worked example</div><p id="modal-example-q" class="mb-3 text-sm font-semibold"></p><ol id="modal-steps" class="list-inside list-decimal space-y-1.5 text-sm text-slate-700"></ol></div>
+        <div id="modal-terms-box" class="rounded-xl border border-amber-100 bg-amber-50 p-4"><div class="mb-2 text-xs font-bold uppercase tracking-wider text-amber-700">Key terms (English → Azerbaijani)</div><div id="modal-terms" class="grid grid-cols-1 gap-1.5 text-sm text-slate-700 sm:grid-cols-2"></div></div>
+      </div>
+      <div class="mt-6 flex items-center justify-between gap-3 border-t border-slate-200 pt-4"><button id="btn-toggle-complete" class="rounded-xl px-4 py-2 text-sm font-semibold"></button><button id="btn-modal-done" class="rounded-xl border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100">Close</button></div>
+    </div>
+  </div>
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden rounded-xl bg-slate-900 px-4 py-2.5 text-sm text-white shadow-lg" role="status" aria-live="polite"></div>
+  <footer class="mt-12 border-t border-slate-200 bg-white"><div class="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 px-4 py-5 text-xs text-slate-500 sm:flex-row sm:px-6"><span>Al-Capilot · Free English Education Hub</span><span>Math · Algebra · Geometry · Physics · Chemistry · Biology · ELA · Social Studies</span></div></footer>
+
+  <script>
+    "use strict";
+    const SUBJECTS = [
+      { id: "All", label: "All Subjects", color: "bg-slate-100 text-slate-700" },
+      { id: "Mathematics", label: "Mathematics", color: "bg-blue-50 text-blue-700" },
+      { id: "Algebra", label: "Algebra", color: "bg-violet-50 text-violet-700" },
+      { id: "Geometry", label: "Geometry", color: "bg-emerald-50 text-emerald-700" },
+      { id: "Physics", label: "Physics", color: "bg-amber-50 text-amber-700" },
+      { id: "Chemistry", label: "Chemistry", color: "bg-rose-50 text-rose-700" },
+      { id: "Biology", label: "Biology", color: "bg-teal-50 text-teal-700" },
+      { id: "ELA", label: "English (ELA)", color: "bg-sky-50 text-sky-700" },
+      { id: "Social Studies", label: "Social Studies", color: "bg-orange-50 text-orange-700" }
+    ];
+    const LESSONS = [
+      { id:"math-1",subject:"Mathematics",level:"Foundation",course:"Algebra I",title:"Percentages & Percent Change",azTitle:"Faizlər və faiz dəyişimi",concept:"A percentage is a fraction out of 100. Percent change compares a new value with the original value.",formula:"Percent change = ((new − original) ÷ original) × 100%",exampleQ:"A laptop price drops from $800 to $680. What is the percent decrease?",steps:["Find the change: 680 − 800 = −120.","Divide by the original: −120 ÷ 800 = −0.15.","Convert to a percent: −0.15 × 100% = −15%, a 15% decrease."],terms:[["percentage","faiz"],["original value","ilkin qiymət"],["decrease","azalma"]]},
+      { id:"math-2",subject:"Mathematics",level:"Foundation",title:"Fractions & Equivalent Values",azTitle:"Kəsrlər və ekvivalent qiymətlər",concept:"Equivalent fractions name the same amount. Multiply or divide the numerator and denominator by the same nonzero number.",formula:"a/b = (a × k)/(b × k), where k ≠ 0",exampleQ:"Simplify 18/24.",steps:["Find the greatest common factor of 18 and 24: 6.","Divide both parts by 6: 18 ÷ 6 = 3 and 24 ÷ 6 = 4.","The simplified fraction is 3/4."],terms:[["fraction","kəsr"],["numerator","surət"],["denominator","məxrəc"]]},
+      { id:"alg-1",subject:"Algebra",level:"Foundation",title:"Solving Linear Equations",azTitle:"Xətti tənliklərin həlli",concept:"An equation stays balanced when the same operation is applied to both sides. Isolate the variable to find its value.",formula:"If ax + b = c, then x = (c − b) ÷ a",exampleQ:"Solve 3x + 5 = 20.",steps:["Subtract 5 from both sides: 3x = 15.","Divide both sides by 3: x = 5.","Check: 3(5) + 5 = 20."],terms:[["equation","tənlik"],["variable","dəyişən"],["solve","həll etmək"]]},
+      { id:"alg-2",subject:"Algebra",level:"Intermediate",title:"Quadratic Equations",azTitle:"Kvadrat tənliklər",concept:"A quadratic equation has a squared variable. The quadratic formula finds its real or complex roots.",formula:"x = (−b ± √(b² − 4ac)) ÷ 2a",exampleQ:"Solve x² − 5x + 6 = 0.",steps:["Identify a = 1, b = −5, c = 6.","Compute the discriminant: b² − 4ac = 25 − 24 = 1.","Use the formula: x = (5 ± 1) ÷ 2, so x = 3 or x = 2."],terms:[["quadratic","kvadrat"],["root","kök"],["discriminant","diskriminant"]]},
+      { id:"geo-1",subject:"Geometry",level:"Foundation",title:"Area of Common Shapes",azTitle:"Əsas fiqurların sahəsi",concept:"Area measures the two-dimensional space inside a shape. Use the formula for the shape and keep units squared.",formula:"Rectangle: A = length × width; triangle: A = ½ × base × height",exampleQ:"Find the area of a triangle with base 10 cm and height 6 cm.",steps:["Write the formula: A = ½ × base × height.","Substitute the values: A = ½ × 10 × 6.","Calculate: A = 30 cm²."],terms:[["area","sahə"],["base","oturacaq"],["height","hündürlük"]]},
+      { id:"geo-2",subject:"Geometry",level:"Foundation",title:"Pythagorean Theorem",azTitle:"Pifaqor teoremi",concept:"In a right triangle, the square of the hypotenuse equals the sum of the squares of the two legs.",formula:"a² + b² = c² (c is the hypotenuse)",exampleQ:"A right triangle has legs 3 and 4. Find its hypotenuse.",steps:["Substitute into the theorem: 3² + 4² = c².","Square and add: 9 + 16 = 25 = c².","Take the positive square root: c = 5."],terms:[["right triangle","düzbucaqlı üçbucaq"],["leg","katet"],["hypotenuse","hipotenuz"]]},
+      { id:"phy-1",subject:"Physics",level:"Foundation",title:"Newton's Second Law",azTitle:"Nyutonun ikinci qanunu",concept:"An object's net force is its mass multiplied by its acceleration. Force is measured in newtons.",formula:"F = m × a",exampleQ:"A 5 kg object accelerates at 3 m/s². Find the net force.",steps:["Use F = m × a.","Substitute: F = 5 kg × 3 m/s².","Calculate: F = 15 N."],terms:[["force","qüvvə"],["mass","kütlə"],["acceleration","təcil"]]},
+      { id:"phy-2",subject:"Physics",level:"Foundation",title:"Speed, Distance & Time",azTitle:"Sürət, məsafə və zaman",concept:"Average speed tells how much distance is covered per unit of time.",formula:"Speed = distance ÷ time",exampleQ:"A cyclist travels 24 km in 2 hours. Find the average speed.",steps:["Write speed = distance ÷ time.","Substitute: 24 km ÷ 2 h.","The average speed is 12 km/h."],terms:[["speed","sürət"],["distance","məsafə"],["time","zaman"]]},
+      { id:"chem-1",subject:"Chemistry",level:"Foundation",title:"Atoms, Elements & Compounds",azTitle:"Atomlar, elementlər və birləşmələr",concept:"An atom is a basic unit of matter. An element contains one type of atom; a compound has different elements chemically joined.",formula:"Compound: two or more different elements chemically bonded",exampleQ:"Is water (H₂O) an element or a compound?",steps:["Identify the symbols: H is hydrogen and O is oxygen.","The formula contains two different elements.","Water is a compound because those elements are chemically bonded."],terms:[["atom","atom"],["element","element"],["compound","birləşmə"]]},
+      { id:"chem-2",subject:"Chemistry",level:"Intermediate",title:"Balancing Chemical Equations",azTitle:"Kimyəvi tənliklərin tarazlaşdırılması",concept:"A balanced equation has the same number of each type of atom on both sides. Change coefficients, not subscripts.",formula:"Conservation of atoms: atoms in reactants = atoms in products",exampleQ:"Balance H₂ + O₂ → H₂O.",steps:["There are 2 oxygen atoms on the left, so write 2H₂O on the right.","Now there are 4 hydrogen atoms on the right, so write 2H₂ on the left.","Balanced: 2H₂ + O₂ → 2H₂O."],terms:[["reactant","reaktant"],["product","məhsul"],["coefficient","əmsal"]]},
+      { id:"bio-1",subject:"Biology",level:"Foundation",title:"Cell Structure & Function",azTitle:"Hüceyrənin quruluşu və funksiyası",concept:"Cells are the basic units of life. The membrane controls movement in and out; the nucleus stores genetic information in many cells.",formula:"Cell → tissue → organ → organ system → organism",exampleQ:"Which cell structure controls what enters and leaves the cell?",steps:["Think about the boundary around a cell.","The cell membrane is selectively permeable.","Therefore, the cell membrane controls what enters and leaves."],terms:[["cell","hüceyrə"],["membrane","membran"],["nucleus","nüvə"]]},
+      { id:"bio-2",subject:"Biology",level:"Foundation",title:"Photosynthesis",azTitle:"Fotosintez",concept:"Plants use light energy to make glucose from carbon dioxide and water, releasing oxygen.",formula:"6CO₂ + 6H₂O + light → C₆H₁₂O₆ + 6O₂",exampleQ:"What gas do plants take in for photosynthesis?",steps:["Photosynthesis uses carbon dioxide and water as reactants.","Plants take in carbon dioxide from the air.","So the gas used is carbon dioxide (CO₂)."],terms:[["photosynthesis","fotosintez"],["glucose","qlükoza"],["carbon dioxide","karbon qazı"]]},
+      { id:"ela-1",subject:"ELA",level:"Foundation",title:"Main Idea & Supporting Details",azTitle:"Əsas fikir və dəstəkləyici detallar",concept:"The main idea is what a passage is mostly about. Supporting details explain or provide evidence for that idea.",formula:"Main idea = topic + the author's key point about the topic",exampleQ:"A paragraph describes how exercise strengthens the heart and improves mood. What could its main idea be?",steps:["Identify the repeated topic: exercise.","Notice the key point: it has health benefits.","A suitable main idea is: Exercise benefits both physical and mental health."],terms:[["main idea","əsas fikir"],["detail","detal"],["evidence","sübut"]]},
+      { id:"ela-2",subject:"ELA",level:"Intermediate",title:"Claim, Evidence & Reasoning",azTitle:"İddia, sübut və əsaslandırma",concept:"A strong argument makes a clear claim, supports it with relevant evidence, and explains how the evidence supports the claim.",formula:"Argument = claim + evidence + reasoning",exampleQ:"Build an argument for adding more library reading time.",steps:["Claim: The school should add more independent reading time.","Evidence: Regular reading helps build vocabulary and comprehension.","Reasoning: More practice gives students opportunities to strengthen these skills."],terms:[["claim","iddia"],["evidence","sübut"],["reasoning","əsaslandırma"]]},
+      { id:"soc-1",subject:"Social Studies",level:"Foundation",title:"Reading Maps & Scale",azTitle:"Xəritələrin oxunması və miqyas",concept:"A map scale relates distance on a map to real-world distance. Convert using the scale's stated units.",formula:"Real distance = map distance × scale factor",exampleQ:"A map scale is 1 cm = 5 km. What real distance does 3 cm represent?",steps:["Read the scale: each centimeter represents 5 kilometers.","Multiply: 3 cm × 5 km/cm.","The real distance is 15 km."],terms:[["map scale","xəritə miqyası"],["distance","məsafə"],["legend","şərti işarələr"]]},
+      { id:"soc-2",subject:"Social Studies",level:"Foundation",title:"Sources & Historical Evidence",azTitle:"Mənbələr və tarixi sübutlar",concept:"Primary sources come from the time being studied; secondary sources later interpret or explain it. Both need careful evaluation.",formula:"Evaluate a source: creator + date + purpose + evidence",exampleQ:"A diary written during an event is what kind of source?",steps:["Check when it was created: during the event.","It records a firsthand perspective.","It is a primary source, though it may still reflect the writer's viewpoint."],terms:[["primary source","ilkin mənbə"],["secondary source","ikinci dərəcəli mənbə"],["perspective","baxış"]]}
+    ];
+    const COURSE_BY_ID = {
+      "math-1":"Algebra I", "math-2":"Algebra I / Geometry",
+      "alg-1":"Algebra I", "alg-2":"Algebra II",
+      "geo-1":"Geometry", "geo-2":"Geometry",
+      "phy-1":"Physics", "phy-2":"Physics",
+      "chem-1":"Chemistry", "chem-2":"Chemistry",
+      "bio-1":"Biology", "bio-2":"Biology",
+      "ela-1":"English I–IV", "ela-2":"English I–IV",
+      "soc-1":"Geography", "soc-2":"U.S. History / Civics"
+    };
+    const QUESTIONS = [
+      {subject:"Mathematics",q:"What is 25% of 80?",options:["10","20","25","40"],answer:1,explanation:"25% = 0.25, and 0.25 × 80 = 20."},
+      {subject:"Mathematics",q:"Which fraction is equivalent to 3/4?",options:["6/8","3/8","4/6","9/16"],answer:0,explanation:"Multiply numerator and denominator by 2: 3/4 = 6/8."},
+      {subject:"Algebra",q:"Solve 2x + 4 = 14.",options:["4","5","7","9"],answer:1,explanation:"Subtract 4 to get 2x = 10, then divide by 2: x = 5."},
+      {subject:"Algebra",q:"What is the discriminant of x² − 5x + 6 = 0?",options:["1","5","25","49"],answer:0,explanation:"b² − 4ac = (−5)² − 4(1)(6) = 25 − 24 = 1."},
+      {subject:"Geometry",q:"A right triangle has legs 6 and 8. What is its hypotenuse?",options:["9","10","12","14"],answer:1,explanation:"c = √(6² + 8²) = √100 = 10."},
+      {subject:"Geometry",q:"What is the area of a rectangle 7 units long and 3 units wide?",options:["10 square units","20 square units","21 square units","42 square units"],answer:2,explanation:"Area = length × width = 7 × 3 = 21 square units."},
+      {subject:"Physics",q:"A 2 kg object accelerates at 4 m/s². What is the net force?",options:["2 N","6 N","8 N","16 N"],answer:2,explanation:"Newton's second law gives F = ma = 2 × 4 = 8 N."},
+      {subject:"Physics",q:"A car travels 100 km in 2 hours. What is its average speed?",options:["25 km/h","50 km/h","100 km/h","200 km/h"],answer:1,explanation:"Average speed = distance ÷ time = 100 ÷ 2 = 50 km/h."},
+      {subject:"Chemistry",q:"Water (H₂O) is a...",options:["single atom","compound","metal","mixture of elements only"],answer:1,explanation:"Water is a compound: hydrogen and oxygen atoms are chemically bonded."},
+      {subject:"Chemistry",q:"When balancing an equation, what should you change?",options:["Element symbols","Subscripts","Coefficients","The chemical formulas"],answer:2,explanation:"Change coefficients in front of formulas; changing subscripts changes the substance."},
+      {subject:"Biology",q:"Which structure controls what enters and leaves a cell?",options:["Cell membrane","Ribosome","Chlorophyll","Cell wall only"],answer:0,explanation:"The cell membrane regulates movement into and out of the cell."},
+      {subject:"Biology",q:"Which gas is used in photosynthesis?",options:["Oxygen","Nitrogen","Carbon dioxide","Hydrogen"],answer:2,explanation:"Plants use carbon dioxide and water, with light, to make glucose."},
+      {subject:"ELA",q:"What does a supporting detail do?",options:["Changes the topic","Explains or supports the main idea","Always gives a conclusion","Names the author"],answer:1,explanation:"Supporting details explain, develop, or provide evidence for the main idea."},
+      {subject:"ELA",q:"What are the three parts of a strong argument?",options:["Title, topic, ending","Claim, evidence, reasoning","Question, opinion, title","Fact, title, summary"],answer:1,explanation:"A strong argument includes a claim, evidence, and reasoning."},
+      {subject:"Social Studies",q:"A diary written during an event is usually a...",options:["Primary source","Secondary source","Map scale","Modern summary"],answer:0,explanation:"It was created during the time being studied, so it is a primary source."},
+      {subject:"Social Studies",q:"On a map, 1 cm represents 5 km. How far is 4 cm?",options:["9 km","15 km","20 km","25 km"],answer:2,explanation:"Multiply 4 cm by 5 km per cm: the real distance is 20 km."}
+    ];
+    const STORAGE_KEY = "al-capilot-learning-progress-v1";
+    const state = { subject:"All", view:"lessons", lessonId:null, quiz:[], quizIndex:0, quizScore:0, answered:false, totals:{correct:0,answered:0}, completed:new Set(), az:true };
+    const $ = id => document.getElementById(id);
+    const escapeHTML = value => String(value).replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
+    function loadProgress() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+        if (Array.isArray(saved.completed)) state.completed = new Set(saved.completed.filter(id => LESSONS.some(lesson => lesson.id === id)));
+        if (saved.totals && Number.isFinite(saved.totals.correct) && Number.isFinite(saved.totals.answered)) {
+          state.totals = { correct: Math.max(0, saved.totals.correct), answered: Math.max(0, saved.totals.answered) };
+        }
+      } catch (error) {
+        console.warn("Could not load saved learning progress.", error);
+      }
+    }
+    function saveProgress() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({completed:[...state.completed],totals:state.totals}));
+      } catch (error) {
+        console.warn("Could not save learning progress.", error);
+        showToast("Progress could not be saved in this browser.");
+      }
+    }
+    function showToast(message) {
+      const toast = $("toast"); toast.textContent = message; toast.classList.remove("hidden");
+      clearTimeout(showToast.timer); showToast.timer = setTimeout(() => toast.classList.add("hidden"), 2400);
+    }
+    function updateStats() {
+      $("stat-lessons").textContent = `${state.completed.size}/${LESSONS.length}`;
+      $("stat-score").textContent = state.totals.answered ? `${Math.round(state.totals.correct / state.totals.answered * 100)}%` : "0%";
+    }
+    function renderPills() {
+      $("subject-pills").innerHTML = SUBJECTS.map(s => `<button type="button" data-subject="${escapeHTML(s.id)}" class="shrink-0 rounded-full px-3 py-1.5 text-xs font-semibold transition ${state.subject===s.id?"bg-indigo-600 text-white":"bg-white text-slate-600 hover:bg-slate-100"}">${escapeHTML(s.label)}</button>`).join("");
+    }
+    function renderLessons() {
+      const query = $("search-input").value.trim().toLowerCase();
+      const lessons = LESSONS.filter(l => (state.subject==="All" || l.subject===state.subject) && (!query || `${l.title} ${l.subject} ${l.formula} ${l.concept}`.toLowerCase().includes(query)));
+      const grid = $("lessons-grid");
+      grid.innerHTML = lessons.map(l => {
+        const subject = SUBJECTS.find(s=>s.id===l.subject) || SUBJECTS[0];
+        return `<article class="flex flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
+          <div class="mb-3 flex items-center justify-between gap-2"><span class="rounded-full px-2.5 py-1 text-xs font-semibold ${subject.color}">${escapeHTML(l.subject)}</span>${state.completed.has(l.id)?'<span class="text-xs font-semibold text-emerald-700">✓ Completed</span>':""}</div>
+          <p class="mb-1 text-xs font-medium text-slate-400">${escapeHTML(COURSE_BY_ID[l.id] || "High School")}</p><h2 class="text-base font-bold">${escapeHTML(l.title)}</h2>
+          <p class="mt-2 line-clamp-2 text-sm leading-relaxed text-slate-600">${escapeHTML(l.concept)}</p><div class="mt-4 rounded-lg bg-slate-50 p-3 text-xs text-slate-700">${escapeHTML(l.formula)}</div>
+          <button type="button" data-open="${escapeHTML(l.id)}" class="mt-4 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700">Open lesson</button>
+        </article>`;
+      }).join("");
+      $("lessons-empty").classList.toggle("hidden", lessons.length>0);
+      grid.classList.toggle("hidden", lessons.length===0);
+    }
+    function showView(view) {
+      state.view = view;
+      ["lessons","quiz","solvers"].forEach(name => {
+        $(`view-${name}`).classList.toggle("hidden", name!==view);
+        const button = document.querySelector(`[data-view="${name}"]`);
+        button.className = `nav-button rounded-lg px-3 py-1.5 text-sm font-medium ${name===view?"bg-indigo-50 text-indigo-700":"text-slate-600 hover:bg-slate-100"}`;
+      });
+      $("filter-bar").classList.toggle("hidden", view==="solvers");
+      if (view==="quiz") startQuiz();
+    }
+    function openLesson(id) {
+      const lesson = LESSONS.find(item=>item.id===id); if (!lesson) return;
+      state.lessonId = id;
+      const subject = SUBJECTS.find(item=>item.id===lesson.subject) || SUBJECTS[0];
+      $("modal-subject").textContent = lesson.subject; $("modal-subject").className = `rounded-full px-2.5 py-1 text-xs font-semibold ${subject.color}`;
+      $("modal-level").textContent = COURSE_BY_ID[lesson.id] || "High School"; $("modal-title").textContent = lesson.title;
+      $("modal-az").textContent = state.az ? lesson.azTitle : "";
+      $("modal-concept").textContent = lesson.concept; $("modal-formula").textContent = lesson.formula;
+      $("modal-example-q").textContent = lesson.exampleQ;
+      $("modal-steps").innerHTML = lesson.steps.map(step=>`<li>${escapeHTML(step)}</li>`).join("");
+      $("modal-terms").innerHTML = lesson.terms.map(([en,az])=>`<div><strong>${escapeHTML(en)}</strong> → ${escapeHTML(az)}</div>`).join("");
+      $("modal-terms-box").classList.toggle("hidden", !state.az);
+      const done = state.completed.has(id);
+      $("btn-toggle-complete").textContent = done ? "Mark as not complete" : "Mark lesson complete";
+      $("btn-toggle-complete").className = `rounded-xl px-4 py-2 text-sm font-semibold ${done?"bg-slate-100 text-slate-700 hover:bg-slate-200":"bg-emerald-600 text-white hover:bg-emerald-700"}`;
+      $("lesson-modal").classList.remove("hidden"); $("lesson-modal").classList.add("flex");
+      $("btn-close-modal").focus();
+    }
+    function closeLesson() { $("lesson-modal").classList.add("hidden"); $("lesson-modal").classList.remove("flex"); state.lessonId=null; }
+    function startQuiz() {
+      state.quiz = QUESTIONS.filter(q=>state.subject==="All" || q.subject===state.subject);
+      state.quizIndex=0; state.quizScore=0; state.answered=false;
+      $("quiz-badge").textContent = state.subject==="All" ? "All Subjects" : state.subject;
+      $("quiz-active").classList.remove("hidden"); $("quiz-summary").classList.add("hidden");
+      renderQuestion();
+    }
+    function renderQuestion() {
+      if (state.quizIndex>=state.quiz.length) { finishQuiz(); return; }
+      const q=state.quiz[state.quizIndex]; $("quiz-counter").textContent=`Question ${state.quizIndex+1} of ${state.quiz.length}`;
+      $("quiz-progress").style.width=`${((state.quizIndex+1)/state.quiz.length)*100}%`;
+      $("quiz-question").textContent=q.q; $("quiz-feedback").className="mt-5 hidden rounded-xl p-4 text-sm leading-relaxed";
+      $("btn-quiz-next").classList.add("hidden"); state.answered=false;
+      $("quiz-options").innerHTML=q.options.map((option,i)=>`<button type="button" data-answer="${i}" class="block w-full rounded-xl border border-slate-200 px-4 py-3 text-left text-sm hover:border-indigo-300 hover:bg-indigo-50">${escapeHTML(option)}</button>`).join("");
+    }
+    function answerQuestion(index) {
+      if (state.answered) return;
+      state.answered=true; const q=state.quiz[state.quizIndex]; const correct=index===q.answer;
+      if (correct) state.quizScore++;
+      state.totals.answered++; if (correct) state.totals.correct++;
+      saveProgress(); updateStats();
+      document.querySelectorAll("#quiz-options button").forEach((button,i)=>{
+        button.disabled=true;
+        if (i===q.answer) button.className="block w-full rounded-xl border border-emerald-300 bg-emerald-50 px-4 py-3 text-left text-sm text-emerald-900";
+        else if (i===index) button.className="block w-full rounded-xl border border-rose-300 bg-rose-50 px-4 py-3 text-left text-sm text-rose-900";
+        else button.className="block w-full rounded-xl border border-slate-200 px-4 py-3 text-left text-sm opacity-60";
+      });
+      const feedback=$("quiz-feedback"); feedback.className=`mt-5 rounded-xl p-4 text-sm leading-relaxed ${correct?"bg-emerald-50 text-emerald-800":"bg-rose-50 text-rose-800"}`;
+      feedback.textContent=`${correct?"Correct!":"Not quite."} ${q.explanation}`;
+      $("btn-quiz-next").textContent=state.quizIndex===state.quiz.length-1?"See results →":"Next question →";
+      $("btn-quiz-next").classList.remove("hidden");
+    }
+    function finishQuiz() {
+      $("quiz-active").classList.add("hidden"); $("quiz-summary").classList.remove("hidden");
+      $("quiz-final-score").textContent=`${state.quizScore} / ${state.quiz.length}`;
+      const pct=Math.round(state.quizScore/state.quiz.length*100);
+      $("quiz-final-msg").textContent=pct>=80?"Great work — keep building on what you know!":pct>=50?"Good practice. Review a lesson and try again.":"Keep going — lessons and another practice round can help.";
+      $("quiz-counter").textContent="Complete"; $("quiz-progress").style.width="100%";
+    }
+    function numericValues(ids) {
+      const values=ids.map(id=>Number($(id).value));
+      if (ids.some(id=>$(id).value.trim()==="") || values.some(value=>!Number.isFinite(value))) throw new Error("Enter a valid number in every field.");
+      return values;
+    }
+    const fmt = number => Number(number.toFixed(4)).toString();
+    function showResult(id, lines, error=false) {
+      $(id).innerHTML=lines.map(line=>`<p>${escapeHTML(line)}</p>`).join("");
+      $(id).classList.toggle("text-rose-700",error);
+    }
+    $("subject-pills").addEventListener("click",event=>{
+      const button=event.target.closest("[data-subject]"); if (!button) return;
+      state.subject=button.dataset.subject; renderPills(); renderLessons(); if(state.view==="quiz") startQuiz();
+    });
+    $("lessons-grid").addEventListener("click",event=>{const button=event.target.closest("[data-open]");if(button)openLesson(button.dataset.open);});
+    $("search-input").addEventListener("input",renderLessons);
+    $("btn-clear-search").addEventListener("click",()=>{$("search-input").value="";renderLessons();$("search-input").focus();});
+    document.querySelectorAll(".nav-button").forEach(button=>button.addEventListener("click",()=>showView(button.dataset.view)));
+    $("toggle-az").addEventListener("change",event=>{state.az=event.target.checked;if(state.lessonId)openLesson(state.lessonId);});
+    $("btn-close-modal").addEventListener("click",closeLesson); $("btn-modal-done").addEventListener("click",closeLesson);
+    $("lesson-modal").addEventListener("click",event=>{if(event.target===$("lesson-modal"))closeLesson();});
+    document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!$("lesson-modal").classList.contains("hidden"))closeLesson();});
+    $("btn-toggle-complete").addEventListener("click",()=>{
+      if(!state.lessonId)return;
+      if(state.completed.has(state.lessonId)){state.completed.delete(state.lessonId);showToast("Lesson marked incomplete.");}
+      else {state.completed.add(state.lessonId);showToast("Lesson completed!");}
+      saveProgress();updateStats();renderLessons();openLesson(state.lessonId);
+    });
+    $("quiz-options").addEventListener("click",event=>{const button=event.target.closest("[data-answer]");if(button)answerQuestion(Number(button.dataset.answer));});
+    $("btn-quiz-next").addEventListener("click",()=>{state.quizIndex++;renderQuestion();});
+    $("btn-quiz-restart").addEventListener("click",startQuiz); $("btn-quiz-retry").addEventListener("click",startQuiz);
+    $("btn-reset-progress").addEventListener("click",()=>{
+      if(!confirm("Reset all completed lessons and quiz accuracy?"))return;
+      state.completed.clear();state.totals={correct:0,answered:0};saveProgress();updateStats();renderLessons();showToast("Progress reset.");
+    });
+    $("btn-solve-quad").addEventListener("click",()=>{
+      try {
+        const [a,b,c]=numericValues(["quad-a","quad-b","quad-c"]);
+        if(a===0)throw new Error("Coefficient a cannot be 0 for a quadratic equation.");
+        const d=b*b-4*a*c; const lines=[`Discriminant: Δ = b² − 4ac = ${fmt(d)}.`];
+        if(d>0){const x1=(-b+Math.sqrt(d))/(2*a),x2=(-b-Math.sqrt(d))/(2*a);lines.push("Two real roots:",`x₁ = ${fmt(x1)}`,`x₂ = ${fmt(x2)}`);}
+        else if(d===0)lines.push(`One repeated real root: x = ${fmt(-b/(2*a))}.`);
+        else {const real=-b/(2*a),imag=Math.sqrt(-d)/(2*a);lines.push(`Two complex roots: x = ${fmt(real)} ± ${fmt(Math.abs(imag))}i.`);}
+        showResult("quad-result",lines);
+      } catch(error){showResult("quad-result",[error.message],true);}
+    });
+    $("btn-solve-tri").addEventListener("click",()=>{
+      try{const [a,b]=numericValues(["tri-a","tri-b"]);if(a<=0||b<=0)throw new Error("Both triangle legs must be greater than 0.");
+        const c=Math.hypot(a,b);showResult("tri-result",[`Hypotenuse: c = √(${fmt(a)}² + ${fmt(b)}²) = ${fmt(c)}.`,`Perimeter: ${fmt(a+b+c)}.`,`Area: ½ × ${fmt(a)} × ${fmt(b)} = ${fmt(a*b/2)} square units.`]);
+      }catch(error){showResult("tri-result",[error.message],true);}
+    });
+    $("btn-solve-phy").addEventListener("click",()=>{
+      try{const [mass,acceleration]=numericValues(["phy-m","phy-a"]);if(mass<0)throw new Error("Mass cannot be negative.");
+        showResult("phy-result",[`Formula: F = m × a.`,`Substitute: F = ${fmt(mass)} × ${fmt(acceleration)}.`,`Net force: ${fmt(mass*acceleration)} N.`]);
+      }catch(error){showResult("phy-result",[error.message],true);}
+    });
+    loadProgress();updateStats();renderPills();renderLessons();
+    $("btn-solve-quad").click();$("btn-solve-tri").click();$("btn-solve-phy").click();
+  </script>
+</body>
+</html>
