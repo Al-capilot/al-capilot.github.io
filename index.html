@@ -483,7 +483,7 @@
     };
     const STORAGE_KEY = "al-capilot-learning-progress-v1";
     const state = { subject:"All", view:"lessons", grade:"9", curriculumState:"Texas", lessonId:null, quiz:[], quizIndex:0, quizScore:0, answered:false, totals:{correct:0,answered:0}, completed:new Set(), completedUnits:new Set(), tutorMessages:[], tutorPending:false, az:true };
-    const TUTOR_API_URL = "https://al-business-multi-agent.onrender.com/api/chat";
+    const TUTOR_API_URL = "https://al-business-backend.onrender.com/api/chat";
     const $ = id => document.getElementById(id);
     const ALL_UNIT_IDS = Object.entries(CURRICULUM).flatMap(([grade,courses]) => courses.flatMap((course,courseIndex) => course.units.map((_,unitIndex) => `${grade}-c${courseIndex}-u${unitIndex}`)));
     const escapeHTML = value => String(value).replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
