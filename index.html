@@ -8,14 +8,16 @@
   <title>Al-Capilot | U.S. High School Learning Hub</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: { sans: ["Inter", "system-ui", "sans-serif"] },
-          colors: { brand: { 500: "#4f46e5", 600: "#4338ca", 700: "#3730a3" } }
+    if (window.tailwind) {
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: { sans: ["Inter", "system-ui", "sans-serif"] },
+            colors: { brand: { 500: "#4f46e5", 600: "#4338ca", 700: "#3730a3" } }
+          }
         }
-      }
-    };
+      };
+    }
   </script>
   <style>
     body { font-family: Inter, system-ui, -apple-system, sans-serif; }
@@ -36,6 +38,7 @@
         </span>
       </a>
       <nav class="flex gap-1 sm:gap-2" aria-label="Main navigation">
+        <button class="nav-button rounded-lg px-3 py-1.5 text-sm font-medium text-slate-600 hover:bg-slate-100" data-view="curriculum">Curriculum</button>
         <button class="nav-button rounded-lg bg-indigo-50 px-3 py-1.5 text-sm font-medium text-indigo-700" data-view="lessons">Lessons</button>
         <button class="nav-button rounded-lg px-3 py-1.5 text-sm font-medium text-slate-600 hover:bg-slate-100" data-view="quiz">Quiz</button>
         <button class="nav-button rounded-lg px-3 py-1.5 text-sm font-medium text-slate-600 hover:bg-slate-100" data-view="solvers">Solvers</button>
@@ -48,12 +51,12 @@
       <div class="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
         <div class="max-w-2xl">
           <span class="mb-3 inline-flex rounded-full bg-white/15 px-2.5 py-1 text-xs font-semibold uppercase tracking-wider">U.S. high school · grades 9–12</span>
-          <h1 class="text-2xl font-extrabold leading-tight tracking-tight sm:text-3xl">Build High School Skills in Math, Science &amp; More</h1>
-          <p class="mt-2 text-sm leading-relaxed text-indigo-100 sm:text-base">Study high school courses with worked examples, practice questions, and interactive calculators. Lessons use U.S. classroom terminology and include Azerbaijani key-term hints.</p>
+          <h1 class="text-2xl font-extrabold leading-tight tracking-tight sm:text-3xl">A Four-Year High School Learning Path</h1>
+          <p class="mt-2 text-sm leading-relaxed text-indigo-100 sm:text-base">Explore a grades 9–12 course roadmap, learning goals, hands-on practice ideas, worked lessons, quizzes, and STEM tools.</p>
         </div>
         <div class="flex gap-3">
           <div class="min-w-[110px] rounded-xl border border-white/15 bg-white/10 px-4 py-3 text-center">
-            <div id="stat-lessons" class="text-2xl font-extrabold">0/16</div><div class="text-xs text-indigo-100">Lessons done</div>
+            <div id="stat-lessons" class="text-2xl font-extrabold">0/128</div><div class="text-xs text-indigo-100">Course units done</div>
           </div>
           <div class="min-w-[110px] rounded-xl border border-white/15 bg-white/10 px-4 py-3 text-center">
             <div id="stat-score" class="text-2xl font-extrabold">0%</div><div class="text-xs text-indigo-100">Quiz accuracy</div>
@@ -67,7 +70,33 @@
         </label>
         <button id="btn-reset-progress" class="text-xs text-indigo-200 underline underline-offset-2 hover:text-white">Reset progress</button>
       </div>
-      <p class="mt-3 text-xs leading-relaxed text-indigo-100">Designed for grades 9–12. Topics are broadly informed by Common Core math and ELA, NGSS science, and the C3 Framework for social studies; course sequences and state standards vary.</p>
+      <p class="mt-3 text-xs leading-relaxed text-indigo-100">Choose a grade and state in the Curriculum tab. State course sequences and graduation requirements vary; confirm your plan with your school counselor.</p>
+    </section>
+
+    <section id="view-curriculum" class="hidden fade-in">
+      <div class="mb-5 rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
+        <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p class="text-xs font-bold uppercase tracking-wider text-indigo-600">Four-year roadmap</p>
+            <h2 class="mt-1 text-xl font-extrabold">Plan your high school learning</h2>
+            <p class="mt-1 max-w-2xl text-sm leading-relaxed text-slate-600">Each course is organized into four units with goals and practice ideas. Select units to track your progress.</p>
+          </div>
+          <label class="text-sm font-medium text-slate-700">State framework
+            <select id="curriculum-state" class="mt-1 block w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm sm:w-64">
+              <option value="Texas">Texas (TEKS)</option>
+              <option value="Wyoming">Wyoming</option>
+            </select>
+          </label>
+        </div>
+        <div id="curriculum-state-note" class="mt-4 rounded-xl bg-amber-50 p-3 text-sm leading-relaxed text-amber-900" aria-live="polite"></div>
+        <div class="mt-5 flex flex-wrap gap-2" role="group" aria-label="Choose grade">
+          <button type="button" class="grade-button rounded-full bg-indigo-600 px-4 py-2 text-sm font-semibold text-white" data-grade="9">Grade 9</button>
+          <button type="button" class="grade-button rounded-full bg-slate-100 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-200" data-grade="10">Grade 10</button>
+          <button type="button" class="grade-button rounded-full bg-slate-100 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-200" data-grade="11">Grade 11</button>
+          <button type="button" class="grade-button rounded-full bg-slate-100 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-200" data-grade="12">Grade 12</button>
+        </div>
+      </div>
+      <div id="curriculum-grid" class="grid grid-cols-1 gap-4 md:grid-cols-2"></div>
     </section>
 
     <div id="filter-bar" class="mb-6 space-y-4">
@@ -227,14 +256,218 @@
       {subject:"Social Studies",q:"A diary written during an event is usually a...",options:["Primary source","Secondary source","Map scale","Modern summary"],answer:0,explanation:"It was created during the time being studied, so it is a primary source."},
       {subject:"Social Studies",q:"On a map, 1 cm represents 5 km. How far is 4 cm?",options:["9 km","15 km","20 km","25 km"],answer:2,explanation:"Multiply 4 cm by 5 km per cm: the real distance is 20 km."}
     ];
+    const CURRICULUM = {
+      "9": [
+        {area:"English Language Arts",course:"English I",units:[
+          ["Close reading and literary elements","Analyze character, conflict, theme, point of view, and structure using precise text evidence.","Annotate a short story and write a claim supported by two quotations."],
+          ["Informational text and media","Identify central ideas, evaluate evidence, and distinguish fact, inference, and opinion.","Compare how two sources report the same school or community issue."],
+          ["Writing and argument","Plan and revise narrative, explanatory, and argumentative writing for a clear audience.","Write a short claim-evidence-reasoning paragraph and revise it with a checklist."],
+          ["Research, speaking, and language","Find credible sources, paraphrase ethically, use conventions, and present ideas clearly.","Create a one-minute presentation with a source note and peer feedback."]
+        ]},
+        {area:"Mathematics",course:"Algebra I",units:[
+          ["Expressions and equations","Use real-number properties, equivalent expressions, and equations to model situations.","Write and solve a multi-step equation from a phone-plan comparison."],
+          ["Linear relationships","Represent linear patterns with tables, graphs, equations, slope, and intercepts.","Collect two quantities and explain what the graph's slope means."],
+          ["Systems and exponential patterns","Solve systems of linear equations and compare linear with exponential change.","Choose a graphing, substitution, or elimination method and justify it."],
+          ["Polynomials, quadratics, and data","Multiply and factor basic polynomials, interpret quadratic graphs, and summarize data.","Use a table or graph to identify a pattern, then explain its limits."]
+        ]},
+        {area:"Science",course:"Biology",units:[
+          ["Cells and systems","Explain how cell structures support life and how matter and energy move through cells.","Build a labeled cell model and connect each structure to its function."],
+          ["Genetics and inheritance","Model DNA, genes, and inheritance; use evidence to explain variation.","Use a simple inheritance model to predict and discuss possible traits."],
+          ["Evolution and evidence","Use patterns in fossils, anatomy, and DNA to explain common ancestry and change.","Make a claim from a small evidence set and identify what it cannot prove."],
+          ["Ecosystems and interactions","Model energy flow, cycles of matter, population change, and ecosystem stability.","Trace a food web and predict effects of changing one population."]
+        ]},
+        {area:"Social Studies",course:"World Geography",units:[
+          ["Maps, regions, and spatial thinking","Use maps, scale, location, and geographic data to describe places and patterns.","Create a map with a scale, legend, and evidence-based regional claim."],
+          ["Physical systems and environment","Explain how landforms, climate, water, and hazards affect human choices.","Compare two places and support an adaptation idea with map evidence."],
+          ["People, culture, and movement","Examine how culture, population, migration, and urbanization shape regions.","Interpret a population chart and discuss more than one perspective."],
+          ["Resources and global connections","Analyze trade, resources, development, and human-environment interactions.","Trace a common product's path and identify benefits and trade-offs."]
+        ]},
+        {area:"World Languages",course:"Language I (choose a language)",units:[
+          ["Communication foundations","Understand and use greetings, pronunciation, classroom phrases, and basic questions.","Complete a short partner introduction using sentence frames."],
+          ["Daily life and preferences","Talk and write about family, schedules, school, food, and preferences.","Create a simple weekly schedule and present it aloud."],
+          ["Community and places","Ask for and give basic information about locations, directions, and services.","Plan a simple route using a map and target-language directions."],
+          ["Culture and interpretation","Recognize cultural products and practices while avoiding stereotypes.","Compare one custom using a source and a respectful observation."]
+        ]},
+        {area:"Health & Physical Education",course:"Wellness Foundations",units:[
+          ["Personal fitness","Set a safe, measurable activity goal and identify components of fitness.","Record a baseline and make a realistic four-week movement goal."],
+          ["Movement and teamwork","Practice movement skills, cooperation, communication, and fair play.","Use peer feedback to improve a skill and reflect on teamwork."],
+          ["Nutrition, sleep, and growth","Read basic nutrition information and explain how sleep supports learning and health.","Compare sample labels and draft a balanced school-day routine."],
+          ["Safety and decision-making","Recognize trusted support, practice refusal and help-seeking skills, and make safer choices.","Work through a fictional scenario and identify trusted adults and resources."]
+        ]},
+        {area:"Arts",course:"Arts Elective I (visual art, music, theatre, or dance)",units:[
+          ["Elements and observation","Identify the elements and vocabulary of the selected art form.","Keep a short observation journal using discipline-specific vocabulary."],
+          ["Create and practice","Use a process to plan, practice, revise, and make an original work.","Create a small work from a prompt and document one revision."],
+          ["Interpret and respond","Describe how choices, context, and audience shape meaning.","Give kind, specific, useful feedback on a peer's work."],
+          ["Share and reflect","Present work safely and reflect on effort, growth, and next steps.","Build a one-page portfolio entry with a reflection."]
+        ]},
+        {area:"Career & Technical Education",course:"Digital Literacy and Career Exploration",units:[
+          ["Digital citizenship and research","Protect personal information, evaluate online sources, and communicate responsibly.","Check an online claim against two credible sources."],
+          ["Data and productivity tools","Organize information and use documents, spreadsheets, and presentations effectively.","Create a small, labeled spreadsheet and explain one pattern."],
+          ["Computational and design thinking","Break a problem into steps, test a solution, and learn from errors.","Design a flowchart or prototype for a school-life problem."],
+          ["Career awareness and goal setting","Explore interests, transferable skills, and education or training pathways.","Compare two careers using reliable information and a personal goal."]
+        ]}
+      ],
+      "10": [
+        {area:"English Language Arts",course:"English II",units:[
+          ["Complex texts and theme","Analyze how structure, perspective, and craft develop complex themes.","Compare two characters' choices with evidence from each text."],
+          ["Argument and rhetoric","Evaluate claims, reasoning, evidence quality, and rhetorical choices.","Mark a sample argument's claim, evidence, and unsupported leap."],
+          ["Research and synthesis","Synthesize multiple sources, paraphrase accurately, and cite consistently.","Write a short source-based explanation using two contrasting sources."],
+          ["Writing, discussion, and presentation","Revise for purpose, audience, organization, conventions, and delivery.","Present a researched position and respond to a respectful question."]
+        ]},
+        {area:"Mathematics",course:"Geometry",units:[
+          ["Reasoning and constructions","Use definitions, constructions, and logical arguments to justify geometric claims.","Write a short proof from a diagram and a set of given facts."],
+          ["Congruence and similarity","Use transformations and proportional reasoning to establish congruence and similarity.","Solve a scale drawing problem and explain why the scale factor works."],
+          ["Right triangles and trigonometry","Apply the Pythagorean theorem and introductory trigonometric ratios.","Estimate an inaccessible height using a right-triangle model."],
+          ["Circles, measurement, and probability","Reason about circles, area, volume, and geometric probability.","Compare two package designs by volume and material used."]
+        ]},
+        {area:"Science",course:"Chemistry",units:[
+          ["Matter and atomic structure","Use particle models and atomic structure to explain properties of matter.","Classify sample substances and justify the classification with evidence."],
+          ["Periodic patterns and bonding","Relate periodic-table patterns to valence electrons and bonding models.","Use a model to predict a simple compound's formula and properties."],
+          ["Reactions and conservation","Represent reactions and explain conservation of atoms and mass.","Balance a reaction and check each element count on both sides."],
+          ["Solutions, energy, and evidence","Interpret concentration, reaction evidence, and energy changes safely.","Plan a fair, safe investigation and identify variables and controls."]
+        ]},
+        {area:"Social Studies",course:"World History",units:[
+          ["Early societies and belief systems","Compare how geography, institutions, and belief systems shaped societies.","Use a timeline and source excerpt to compare two societies."],
+          ["Networks, exchange, and change","Explain how trade, migration, technology, and ideas connected regions.","Map an exchange network and note benefits and unintended effects."],
+          ["Revolutions and industrialization","Analyze causes and consequences of political and economic transformations.","Build a cause-and-effect chain supported by primary-source evidence."],
+          ["Modern global issues","Evaluate how conflict, cooperation, rights, and institutions shape the modern world.","Compare two sources and present a balanced, evidence-based conclusion."]
+        ]},
+        {area:"World Languages",course:"Language II (or next course in sequence)",units:[
+          ["Everyday conversations","Extend listening and speaking with familiar topics and follow-up questions.","Hold a short conversation using prompts, then repeat with fewer prompts."],
+          ["Past events and experiences","Describe familiar past events and sequence ideas with appropriate language forms.","Write and tell a short personal or fictional story."],
+          ["Community and problem solving","Ask for information, make plans, and handle common everyday situations.","Role-play planning an outing and solving a simple problem."],
+          ["Culture and comparison","Interpret authentic age-appropriate media and compare perspectives respectfully.","Summarize a short cultural text and cite a detail."]
+        ]},
+        {area:"Health & Physical Education",course:"Fitness, Nutrition, and Wellness",units:[
+          ["Personal training principles","Use progression, recovery, and goal-setting to plan safe physical activity.","Create a weekly plan with activity, recovery, and a way to measure progress."],
+          ["Skill development and strategy","Improve movement skills and apply basic strategy in individual and team activities.","Practice a skill, record feedback, and identify one adjustment."],
+          ["Food, media, and health claims","Evaluate nutrition information and distinguish evidence from marketing claims.","Check a food or wellness claim against a reliable source."],
+          ["Relationships and help-seeking","Practice communication, boundaries, digital safety, and accessing trusted support.","Use a fictional scenario to rehearse a safe response and support plan."]
+        ]},
+        {area:"Arts",course:"Arts Elective II",units:[
+          ["Technique and vocabulary","Develop discipline-specific technique and use accurate vocabulary.","Demonstrate a technique and explain what makes it effective."],
+          ["Composition and interpretation","Analyze how form, structure, and artistic choices shape meaning.","Annotate or map the structure of a selected work."],
+          ["Create, revise, and collaborate","Develop an original work through planning, feedback, and revision.","Complete a draft, get peer feedback, and document a revision."],
+          ["Performance and reflection","Share work with an audience and reflect on craft and growth.","Present a portfolio sample with a short artist reflection."]
+        ]},
+        {area:"Career & Technical Education",course:"Personal Finance and Applied Data",units:[
+          ["Budgeting and saving","Build a realistic budget and explain needs, wants, savings, and trade-offs.","Compare two sample budgets with different income and expense patterns."],
+          ["Credit and consumer decisions","Explain borrowing costs, credit basics, fraud risks, and informed purchasing.","Compare fictional loan offers using total cost, not just monthly payment."],
+          ["Data and workplace tools","Use spreadsheets, charts, and collaboration tools to communicate a finding.","Turn a small dataset into a chart with a clear, accurate caption."],
+          ["Career pathways and planning","Connect interests and skills to education, training, and entry-level pathways.","Draft a one-year learning plan for a career of interest."]
+        ]}
+      ],
+      "11": [
+        {area:"English Language Arts",course:"English III",units:[
+          ["American literature and context","Analyze how writers represent identity, history, place, and competing perspectives.","Connect a literary passage to a carefully sourced historical context."],
+          ["Civic and public argument","Evaluate rhetoric, evidence, counterclaims, and audience in public arguments.","Write a balanced argument with a counterclaim and source-based support."],
+          ["Research and synthesis","Develop a research question, evaluate source credibility, and synthesize evidence.","Create an annotated bibliography with source strengths and limits."],
+          ["Speaking, writing, and revision","Present complex ideas clearly and revise for style, precision, and conventions.","Deliver a short research talk and revise it using audience feedback."]
+        ]},
+        {area:"Mathematics",course:"Algebra II",units:[
+          ["Functions and polynomial models","Analyze function notation, transformations, polynomial behavior, and zeros.","Compare two models and explain where each is useful."],
+          ["Rational, radical, and complex relationships","Solve and interpret rational, radical, and complex-number problems.","Check candidate solutions in the original equation for restrictions."],
+          ["Exponential and logarithmic models","Interpret exponential growth and decay and use logarithms to solve related questions.","Model a real-world growth or decay scenario and state assumptions."],
+          ["Trigonometry, statistics, and inference","Use trigonometric relationships and analyze distributions and associations.","Summarize a dataset and distinguish association from causation."]
+        ]},
+        {area:"Science",course:"Physics",units:[
+          ["Motion and representations","Use position, velocity, acceleration, graphs, and models to describe motion.","Interpret a motion graph and support the interpretation with calculations."],
+          ["Forces and interactions","Apply Newton's laws and free-body diagrams to explain interactions.","Draw a free-body diagram before calculating a net force."],
+          ["Energy, momentum, and systems","Track energy and momentum in systems and explain transfers and conservation.","Analyze a collision or energy-transfer scenario with a system diagram."],
+          ["Waves, electricity, and engineering","Model waves and circuits and evaluate engineering solutions against criteria.","Build or diagram a simple circuit and explain how changing one component affects it."]
+        ]},
+        {area:"Social Studies",course:"United States History",units:[
+          ["Founding principles and early republic","Analyze founding documents, debates, institutions, and early national change.","Compare two primary-source perspectives on a founding debate."],
+          ["Expansion, conflict, and civil rights","Examine expansion, slavery, the Civil War, Reconstruction, and contested rights.","Use a timeline and evidence to explain continuity and change."],
+          ["Industrialization and global conflict","Explain economic transformation, reform, and U.S. roles in global conflicts.","Evaluate a historical claim using a primary and a secondary source."],
+          ["Modern United States and civic inquiry","Analyze postwar change, social movements, policy choices, and civic participation.","Create an evidence-based exhibit about a modern historical question."]
+        ]},
+        {area:"World Languages",course:"Language III (or next course in sequence)",units:[
+          ["Narration and complex conversation","Narrate events, explain opinions, and sustain conversations on familiar issues.","Discuss a community question and ask follow-up questions."],
+          ["Media and source interpretation","Interpret authentic media and identify purpose, audience, and perspective.","Compare two short media items and support an interpretation."],
+          ["Community and global challenges","Discuss local and global issues with appropriate vocabulary and evidence.","Prepare a short proposal using target-language sources."],
+          ["Culture and presentation","Present cultural comparisons without treating a culture as uniform.","Create a presentation that includes multiple perspectives."]
+        ]},
+        {area:"Health & Physical Education",course:"Performance, Stress, and Safety",units:[
+          ["Fitness assessment and adaptation","Use safe self-assessment to adapt activity goals to individual needs.","Revise a personal activity plan using progress and recovery data."],
+          ["Movement performance","Apply advanced skills, strategy, and leadership in selected activities.","Lead a warm-up or skill practice with inclusive modifications."],
+          ["Stress, sleep, and support","Recognize common stressors, healthy coping strategies, and trusted support options.","Build a personal, non-clinical study and wellness routine."],
+          ["First aid awareness and risk reduction","Identify emergencies, personal safety boundaries, and when to seek qualified help.","Sort fictional scenarios into immediate danger, trusted adult, or routine support."]
+        ]},
+        {area:"Arts",course:"Arts Elective III",units:[
+          ["Style, context, and critique","Analyze style and context using discipline-specific evidence and vocabulary.","Write a critique that distinguishes observation from interpretation."],
+          ["Independent creative inquiry","Develop an artistic question and plan a sustained creative investigation.","Propose a project with an audience, materials, and milestones."],
+          ["Studio practice and revision","Use critique and reflection to revise a substantial work.","Keep a process log showing at least two meaningful revisions."],
+          ["Presentation and portfolio","Select and present work that demonstrates growth and intentional choices.","Curate a portfolio and explain why each piece is included."]
+        ]},
+        {area:"Career & Technical Education",course:"Career Pathway and Applied Project",units:[
+          ["Career research and credentials","Compare career tasks, credentials, training, and labor-market information.","Use credible sources to compare two local career pathways."],
+          ["Professional communication","Practice teamwork, workplace writing, interviews, and feedback.","Draft a resume or project summary and revise it for a specific audience."],
+          ["Technical problem solving","Apply a pathway-specific tool or process to a real, bounded problem.","Document requirements, constraints, a prototype, and test results."],
+          ["Project planning and ethics","Plan milestones, collaborate responsibly, and consider safety, access, and impact.","Present a project proposal with risks and mitigation steps."]
+        ]}
+      ],
+      "12": [
+        {area:"English Language Arts",course:"English IV",units:[
+          ["Complex literature and interpretation","Synthesize literary analysis across genres, eras, and critical lenses.","Defend an interpretation using close reading and contextual evidence."],
+          ["Research, source evaluation, and synthesis","Conduct sustained research, evaluate bias and limitations, and synthesize sources.","Write a research brief that separates evidence, inference, and uncertainty."],
+          ["Argument, rhetoric, and public writing","Adapt evidence-based arguments for academic, civic, and professional audiences.","Revise one argument for two different audiences and compare choices."],
+          ["Capstone communication","Present a substantial inquiry with clear structure, citations, and responses to questions.","Deliver a capstone presentation and reflect on feedback."]
+        ]},
+        {area:"Mathematics",course:"Precalculus, Statistics, or approved advanced math",units:[
+          ["Advanced functions and modeling","Compare polynomial, rational, exponential, logarithmic, and trigonometric models.","Select a model for a dataset and explain its assumptions and limitations."],
+          ["Trigonometry and periodic behavior","Use unit-circle reasoning, identities, and periodic models where appropriate.","Model a repeating pattern and interpret period, amplitude, and phase."],
+          ["Statistics and probability","Use sampling, probability, distributions, and inference to reason from data.","Evaluate a claim based on a sample and discuss uncertainty and bias."],
+          ["Quantitative capstone","Apply quantitative reasoning to a chosen academic, civic, or financial question.","Present a reproducible calculation, visual, conclusion, and limitations."]
+        ]},
+        {area:"Science",course:"Earth, Environmental, or Advanced Science",units:[
+          ["Earth systems and change","Model interactions among geosphere, hydrosphere, atmosphere, and biosphere.","Trace a local environmental change across multiple Earth systems."],
+          ["Climate, resources, and sustainability","Interpret climate evidence and evaluate resource-use trade-offs.","Compare proposed solutions using evidence, costs, and affected stakeholders."],
+          ["Scientific investigation and data","Design investigations, analyze data, account for uncertainty, and communicate findings.","Write a short lab report with methods, a graph, claim, and limitations."],
+          ["Science, technology, and society","Evaluate how scientific evidence informs decisions while noting ethical and social context.","Prepare a balanced evidence brief on a science-and-society question."]
+        ]},
+        {area:"Social Studies",course:"Government, Civics, and Economics",units:[
+          ["Constitutional principles and institutions","Explain rights, responsibilities, branches, federalism, and institutional limits.","Trace how a fictional public issue moves through government."],
+          ["Civic participation and public policy","Evaluate civic participation, media information, and policy arguments.","Compare stakeholder perspectives and propose an evidence-based action."],
+          ["Markets and economic choices","Use supply, demand, incentives, and opportunity cost to analyze choices.","Interpret a basic market scenario and explain a change in price or quantity."],
+          ["Personal and public economics","Analyze budgeting, taxes, public goods, trade-offs, and economic indicators.","Build a sample post-graduation budget and explain its assumptions."]
+        ]},
+        {area:"World Languages",course:"Language IV, advanced study, or proficiency capstone",units:[
+          ["Extended communication","Sustain conversations and write organized explanations on familiar and researched topics.","Lead a discussion using follow-up questions and a short preparation note."],
+          ["Authentic texts and perspectives","Interpret complex age-appropriate texts and distinguish perspective from fact.","Synthesize two target-language sources with citations or source notes."],
+          ["Community and global problem solving","Communicate about a shared issue and compare possible responses.","Present a solution proposal and respond to audience questions."],
+          ["Language portfolio","Reflect on proficiency, cultural learning, and continued language goals.","Curate speaking, writing, and interpretation samples in a final portfolio."]
+        ]},
+        {area:"Health & Physical Education",course:"Lifelong Wellness and Activity",units:[
+          ["Personal wellness plan","Create an adaptable plan for movement, rest, nutrition, and support.","Develop a realistic weekly plan that can continue after graduation."],
+          ["Independent activity and recreation","Choose activities that support lifelong participation, access, and enjoyment.","Compare local or low-cost activity options and select a sustainable routine."],
+          ["Health information and advocacy","Evaluate health information and identify qualified sources and support services.","Check a health claim's source, evidence, date, and intended audience."],
+          ["Transition and safety","Plan for personal safety, healthy boundaries, and support during life transitions.","Create a private resource checklist of trusted contacts and local services."]
+        ]},
+        {area:"Arts",course:"Arts Elective IV and Portfolio",units:[
+          ["Portfolio purpose and curation","Select work that communicates artistic growth, process, and intent.","Write a brief rationale for each selected portfolio piece."],
+          ["Advanced creation or performance","Complete a sustained work using refined technique and independent choices.","Set milestones, practice deliberately, and document progress."],
+          ["Critique and revision","Use critique, self-assessment, and audience response to make final revisions.","Record feedback and explain which suggestions were adopted or declined."],
+          ["Exhibition and reflection","Present a final body of work and reflect on future learning or study.","Plan a safe exhibition or performance and prepare an artist statement."]
+        ]},
+        {area:"Career & Technical Education",course:"Career Readiness and Senior Capstone",units:[
+          ["Postsecondary and career transition","Compare college, apprenticeship, military, workforce, and other pathways using current sources.","Build a personal transition checklist with timelines and support contacts."],
+          ["Financial and workplace readiness","Apply budgeting, consumer awareness, workplace communication, and planning skills.","Review a sample offer and budget; list questions to verify before deciding."],
+          ["Capstone design and evidence","Define a useful question, audience, deliverable, milestones, and evidence of success.","Submit a project plan with a clear scope and measurable success criteria."],
+          ["Capstone presentation and reflection","Deliver a polished project, explain evidence and limitations, and reflect on growth.","Present the project to an audience and complete a next-steps reflection."]
+        ]}
+      ]
+    };
     const STORAGE_KEY = "al-capilot-learning-progress-v1";
-    const state = { subject:"All", view:"lessons", lessonId:null, quiz:[], quizIndex:0, quizScore:0, answered:false, totals:{correct:0,answered:0}, completed:new Set(), az:true };
+    const state = { subject:"All", view:"lessons", grade:"9", curriculumState:"Texas", lessonId:null, quiz:[], quizIndex:0, quizScore:0, answered:false, totals:{correct:0,answered:0}, completed:new Set(), completedUnits:new Set(), az:true };
     const $ = id => document.getElementById(id);
+    const ALL_UNIT_IDS = Object.entries(CURRICULUM).flatMap(([grade,courses]) => courses.flatMap((course,courseIndex) => course.units.map((_,unitIndex) => `${grade}-c${courseIndex}-u${unitIndex}`)));
     const escapeHTML = value => String(value).replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
     function loadProgress() {
       try {
         const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
         if (Array.isArray(saved.completed)) state.completed = new Set(saved.completed.filter(id => LESSONS.some(lesson => lesson.id === id)));
+        if (Array.isArray(saved.completedUnits)) state.completedUnits = new Set(saved.completedUnits.filter(id => ALL_UNIT_IDS.includes(id)));
         if (saved.totals && Number.isFinite(saved.totals.correct) && Number.isFinite(saved.totals.answered)) {
           state.totals = { correct: Math.max(0, saved.totals.correct), answered: Math.max(0, saved.totals.answered) };
         }
@@ -244,7 +477,7 @@
     }
     function saveProgress() {
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify({completed:[...state.completed],totals:state.totals}));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({completed:[...state.completed],completedUnits:[...state.completedUnits],totals:state.totals}));
       } catch (error) {
         console.warn("Could not save learning progress.", error);
         showToast("Progress could not be saved in this browser.");
@@ -255,7 +488,7 @@
       clearTimeout(showToast.timer); showToast.timer = setTimeout(() => toast.classList.add("hidden"), 2400);
     }
     function updateStats() {
-      $("stat-lessons").textContent = `${state.completed.size}/${LESSONS.length}`;
+      $("stat-lessons").textContent = `${state.completedUnits.size}/${ALL_UNIT_IDS.length}`;
       $("stat-score").textContent = state.totals.answered ? `${Math.round(state.totals.correct / state.totals.answered * 100)}%` : "0%";
     }
     function renderPills() {
@@ -277,15 +510,47 @@
       $("lessons-empty").classList.toggle("hidden", lessons.length>0);
       grid.classList.toggle("hidden", lessons.length===0);
     }
+    function renderCurriculum() {
+      const stateNotes = {
+        Texas: "Texas context: this shared roadmap is informed by Texas subject areas, but is not a course-by-course TEKS code crosswalk or a Foundation High School Program credit checklist. Endorsements and district offerings can change a student's plan. Confirm current requirements with a school counselor.",
+        Wyoming: "Wyoming context: this shared roadmap is informed by Wyoming's Content and Performance Standards, but is not a standard-code crosswalk or a district graduation audit. Course offerings and graduation plans vary. Confirm current requirements with a school counselor."
+      };
+      $("curriculum-state-note").textContent = stateNotes[state.curriculumState];
+      document.querySelectorAll(".grade-button").forEach(button => {
+        const selected = button.dataset.grade === state.grade;
+        button.setAttribute("aria-pressed", String(selected));
+        button.className = `grade-button rounded-full px-4 py-2 text-sm font-semibold ${selected?"bg-indigo-600 text-white":"bg-slate-100 text-slate-700 hover:bg-slate-200"}`;
+      });
+      $("curriculum-grid").innerHTML = CURRICULUM[state.grade].map((course,courseIndex) => `
+        <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div class="mb-3 flex items-start justify-between gap-3">
+            <div><p class="text-xs font-semibold uppercase tracking-wide text-indigo-600">${escapeHTML(course.area)}</p><h3 class="mt-1 text-lg font-bold">${escapeHTML(course.course)}</h3></div>
+            <span class="shrink-0 rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600">${course.units.length} units</span>
+          </div>
+          <ol class="space-y-3">
+            ${course.units.map((unit,unitIndex) => {
+              const id = `${state.grade}-c${courseIndex}-u${unitIndex}`;
+              const isComplete = state.completedUnits.has(id);
+              return `<li class="rounded-xl border border-slate-100 bg-slate-50 p-3">
+                <div class="flex items-start justify-between gap-2"><h4 class="text-sm font-semibold">${unitIndex+1}. ${escapeHTML(unit[0])}</h4>
+                  <button type="button" data-unit="${id}" aria-pressed="${isComplete}" class="shrink-0 rounded-lg px-2.5 py-1 text-xs font-semibold ${isComplete?"bg-emerald-100 text-emerald-800":"bg-white text-slate-600 hover:bg-indigo-50"}">${isComplete?"Done ✓":"Mark done"}</button></div>
+                <p class="mt-2 text-xs leading-relaxed text-slate-600"><strong>Goal:</strong> ${escapeHTML(unit[1])}</p>
+                <p class="mt-1.5 text-xs leading-relaxed text-slate-600"><strong>Practice:</strong> ${escapeHTML(unit[2])}</p>
+              </li>`;
+            }).join("")}
+          </ol>
+        </article>`).join("");
+    }
     function showView(view) {
       state.view = view;
-      ["lessons","quiz","solvers"].forEach(name => {
+      ["curriculum","lessons","quiz","solvers"].forEach(name => {
         $(`view-${name}`).classList.toggle("hidden", name!==view);
         const button = document.querySelector(`[data-view="${name}"]`);
         button.className = `nav-button rounded-lg px-3 py-1.5 text-sm font-medium ${name===view?"bg-indigo-50 text-indigo-700":"text-slate-600 hover:bg-slate-100"}`;
       });
-      $("filter-bar").classList.toggle("hidden", view==="solvers");
+      $("filter-bar").classList.toggle("hidden", view==="solvers" || view==="curriculum");
       if (view==="quiz") startQuiz();
+      if (view==="curriculum") renderCurriculum();
     }
     function openLesson(id) {
       const lesson = LESSONS.find(item=>item.id===id); if (!lesson) return;
@@ -363,6 +628,14 @@
     $("search-input").addEventListener("input",renderLessons);
     $("btn-clear-search").addEventListener("click",()=>{$("search-input").value="";renderLessons();$("search-input").focus();});
     document.querySelectorAll(".nav-button").forEach(button=>button.addEventListener("click",()=>showView(button.dataset.view)));
+    $("curriculum-state").addEventListener("change",event=>{state.curriculumState=event.target.value;renderCurriculum();});
+    document.querySelectorAll(".grade-button").forEach(button=>button.addEventListener("click",()=>{state.grade=button.dataset.grade;renderCurriculum();}));
+    $("curriculum-grid").addEventListener("click",event=>{
+      const button=event.target.closest("[data-unit]"); if(!button)return;
+      const id=button.dataset.unit;
+      if(state.completedUnits.has(id))state.completedUnits.delete(id);else state.completedUnits.add(id);
+      saveProgress();updateStats();renderCurriculum();
+    });
     $("toggle-az").addEventListener("change",event=>{state.az=event.target.checked;if(state.lessonId)openLesson(state.lessonId);});
     $("btn-close-modal").addEventListener("click",closeLesson); $("btn-modal-done").addEventListener("click",closeLesson);
     $("lesson-modal").addEventListener("click",event=>{if(event.target===$("lesson-modal"))closeLesson();});
@@ -377,8 +650,8 @@
     $("btn-quiz-next").addEventListener("click",()=>{state.quizIndex++;renderQuestion();});
     $("btn-quiz-restart").addEventListener("click",startQuiz); $("btn-quiz-retry").addEventListener("click",startQuiz);
     $("btn-reset-progress").addEventListener("click",()=>{
-      if(!confirm("Reset all completed lessons and quiz accuracy?"))return;
-      state.completed.clear();state.totals={correct:0,answered:0};saveProgress();updateStats();renderLessons();showToast("Progress reset.");
+      if(!confirm("Reset completed course units, lessons, and quiz accuracy?"))return;
+      state.completed.clear();state.completedUnits.clear();state.totals={correct:0,answered:0};saveProgress();updateStats();renderLessons();renderCurriculum();showToast("Progress reset.");
     });
     $("btn-solve-quad").addEventListener("click",()=>{
       try {
@@ -401,7 +674,7 @@
         showResult("phy-result",[`Formula: F = m × a.`,`Substitute: F = ${fmt(mass)} × ${fmt(acceleration)}.`,`Net force: ${fmt(mass*acceleration)} N.`]);
       }catch(error){showResult("phy-result",[error.message],true);}
     });
-    loadProgress();updateStats();renderPills();renderLessons();
+    loadProgress();updateStats();renderPills();renderLessons();renderCurriculum();
     $("btn-solve-quad").click();$("btn-solve-tri").click();$("btn-solve-phy").click();
   </script>
 </body>
