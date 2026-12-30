@@ -116,7 +116,7 @@
         <div class="border-b border-slate-200 p-5 sm:p-6">
           <p class="text-xs font-bold uppercase tracking-wider text-indigo-600">AI study assistant</p>
           <h2 class="mt-1 text-xl font-extrabold">Ask a question in English</h2>
-          <p class="mt-1 text-sm leading-relaxed text-slate-600">Get a step-by-step explanation for school subjects or general questions. The tutor can make mistakes; check important answers with a teacher or reliable source.</p>
+          <p class="mt-1 text-sm leading-relaxed text-slate-600">Get step-by-step explanations. When useful, the tutor searches for open textbooks and official education sources and shows links. It can make mistakes; check important answers.</p>
         </div>
         <div id="tutor-messages" class="max-h-[55vh] min-h-64 space-y-3 overflow-y-auto bg-slate-50 p-4 sm:p-6" role="log" aria-live="polite" aria-relevant="additions">
           <div class="max-w-[90%] rounded-2xl rounded-tl-sm bg-white p-3 text-sm leading-relaxed text-slate-700 shadow-sm">Hi! Ask me about a class topic, a homework concept, or something you are curious about. I’ll explain it step by step in English.</div>
@@ -511,11 +511,41 @@
       const toast = $("toast"); toast.textContent = message; toast.classList.remove("hidden");
       clearTimeout(showToast.timer); showToast.timer = setTimeout(() => toast.classList.add("hidden"), 2400);
     }
-    function appendTutorMessage(role, text) {
+    function appendTutorMessage(role, text, sources=[]) {
       const bubble = document.createElement("div");
       bubble.className = `max-w-[90%] whitespace-pre-wrap rounded-2xl p-3 text-sm leading-relaxed shadow-sm ${role==="user"?"ml-auto rounded-tr-sm bg-indigo-600 text-white":"rounded-tl-sm bg-white text-slate-700"}`;
       bubble.textContent = text;
       $("tutor-messages").append(bubble);
+      if (role==="assistant" && Array.isArray(sources) && sources.length) {
+        const sourceList = document.createElement("ul");
+        sourceList.className = "mt-2 space-y-1 text-xs";
+        for (const source of sources.slice(0,5)) {
+          try {
+            const url = new URL(source.url);
+            if (url.protocol !== "https:") continue;
+            const item = document.createElement("li");
+            const link = document.createElement("a");
+            link.href = url.href;
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+            link.className = "break-all text-indigo-700 underline underline-offset-2";
+            link.textContent = source.title || url.hostname;
+            item.append(link);
+            sourceList.append(item);
+          } catch {
+            continue;
+          }
+        }
+        if (sourceList.childElementCount) {
+          const sourceBox = document.createElement("div");
+          sourceBox.className = "mt-2 max-w-[90%] rounded-xl border border-slate-200 bg-white p-3";
+          const label = document.createElement("p");
+          label.className = "mb-1 text-xs font-semibold text-slate-600";
+          label.textContent = "Sources";
+          sourceBox.append(label,sourceList);
+          $("tutor-messages").append(sourceBox);
+        }
+      }
       $("tutor-messages").scrollTop = $("tutor-messages").scrollHeight;
     }
     async function sendTutorQuestion(event) {
@@ -541,7 +571,7 @@
         if (!response.ok) throw new Error(data.error || `Tutor request failed (${response.status}).`);
         if (typeof data.answer !== "string" || !data.answer.trim()) throw new Error("The tutor returned an empty answer. Please try again.");
         state.tutorMessages.push({role:"assistant",content:data.answer});
-        appendTutorMessage("assistant",data.answer);
+        appendTutorMessage("assistant",data.answer,data.sources);
         $("tutor-status").textContent = "";
       } catch (error) {
         const messageText = error instanceof TypeError
